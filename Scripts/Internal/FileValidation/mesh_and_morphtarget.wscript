@@ -251,6 +251,7 @@ function meshFile_collectDynamicChunkMaterials(mesh) {
     if (!meshAsString.includes("@context") && mesh.appearances.length < 2) {
         addWarning(LOGLEVEL_WARN, `You need at least two appearances for dynamic appearances to work!`);
     }
+    const is_ccxl_eye_mesh = meshAsString.includes("@eyes");
 
     const firstAppearanceName = stringifyPotentialCName(mesh.appearances[0].Data.name) ?? "";
 
@@ -260,6 +261,14 @@ function meshFile_collectDynamicChunkMaterials(mesh) {
         let appearanceName = stringifyPotentialCName(appearance.name);
         if (PLACEHOLDER_NAME_REGEX.test(appearanceName)) {
             continue;
+        }
+        
+        if (is_ccxl_eye_mesh && appearance.chunkMaterials.length === 0) {
+            appearance.chunkMaterials.push({
+                "$type": "CName",
+                "$storage": "string",
+                "$value": `${appearanceName}@eyes`
+            });
         }
         
         if (appearance.chunkMaterials.length > 0) {
@@ -303,12 +312,7 @@ function meshFile_collectDynamicChunkMaterials(mesh) {
                 FileValidation.dynamicMaterials.get(dynamicMaterialName).push(nameParts[0]);
             }
         }
-    });
-    for (let i = 0; i < mesh.appearances.length; i++) {
-
-        
-    }
-    
+    });    
 }
 
 export function getEmptyMeshNames(fromProject = false) {
@@ -354,10 +358,10 @@ export function _validateMeshFile(mesh, meshPath) {
         }
         return;
     }
+
+    meshFile_collectDynamicChunkMaterials(mesh);
     
     checkMeshMaterialIndices(mesh);
-    
-    meshFile_collectDynamicChunkMaterials(mesh);
     
     const definedMaterialNames = (mesh.materialEntries || []).map(entry => stringifyPotentialCName(entry.name));
     const undefinedDynamicMaterialNames = Array.from(FileValidation.dynamicMaterials.keys().filter((name) => !definedMaterialNames.includes(name)));
