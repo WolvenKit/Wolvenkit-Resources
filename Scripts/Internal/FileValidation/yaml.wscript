@@ -317,6 +317,8 @@ const ArchiveXlPatchMeshes = [
     "player_wa_hair.mesh",
     "player_wa_hat_hair.mesh",
     "player_wa_lashes.mesh",   
+    "player_wa_eyes.mesh",   
+    "player_ma_eyes.mesh",
 ];
 
 function verifyPatchPaths() {
@@ -334,6 +336,7 @@ function verifyPatchPaths() {
     
     let filesNotFound = patchMeshes
         .filter(p => !ArchiveXlPatchMeshes.includes(p))
+        .filter(p => !p.startsWith("archive_xl"))
         .filter(p => !projectFiles.find(str => str === p) && !wkit.FileExistsInArchive(p));
 
     
