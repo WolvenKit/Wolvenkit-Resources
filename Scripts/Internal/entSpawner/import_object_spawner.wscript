@@ -1,6 +1,6 @@
 // Imports an entitySpawner json export
 // @author keanuwheeze
-// @version 1.0.6
+// @version 1.0.7
 
 //////////////// Modify this //////////////////
 
@@ -10,7 +10,7 @@ const inputFilePathInRawFolder = "new_project_exported.json"
 
 import * as Logger from 'Logger.wscript';
 
-const version = "1.0.6"
+const version = "1.0.7"
 
 const DEFAULT_NODE_FLAGS = "FLAG_AllowForceStreamIn, FLAG_Building"
 const DEFAULT_STREAMING_PRIORITY = 50
@@ -317,6 +317,17 @@ const reorderJSONByType = (data) => {
     }
 }
 
+// Folder under the project's archive folder: the export's archivePath, or its name when absent
+const getArchiveRoot = (data) => {
+	const segments = (data.archivePath || "").split(/[\\/]+/).filter((segment) => segment !== "")
+
+	if (segments.length > 0 && segments[0].toLowerCase() === "archive") {
+		segments.shift()
+	}
+
+	return segments.length > 0 ? segments.join("/") : data.name
+}
+
 // Main import logic
 export function RunEntitySpawnerImport(filePath = inputFilePathInRawFolder, calledFromExternal = false) {
 	if (!filePath) {
@@ -346,17 +357,18 @@ export function RunEntitySpawnerImport(filePath = inputFilePathInRawFolder, call
 			return
 		}
 
+		const root = getArchiveRoot(data)
 		let block = getNewBlock()
 
 		data.sectors.forEach((entry) => {
-			addSectorToBlock(block, entry, data.name)
+			addSectorToBlock(block, entry, root)
 			let sector = createSectorFromData(entry)
 
 			entry.nodes.forEach((node) => {
 				insertNode(sector, node)
 			})
 
-			wkit.SaveToProject(`${data.name}/sectors/${entry.name}.streamingsector`, wkit.JsonToCR2W(JSON.stringify(sector)))
+			wkit.SaveToProject(`${root}/sectors/${entry.name}.streamingsector`, wkit.JsonToCR2W(JSON.stringify(sector)))
 		})
 
 		let hasDevices = data.devices !== undefined && Object.keys(data.devices).length > 0
@@ -384,7 +396,7 @@ export function RunEntitySpawnerImport(filePath = inputFilePathInRawFolder, call
 					"parents": device.parents
 				})
 			}
-			wkit.SaveToProject(`${data.name}/custom_devices.devices`, wkit.JsonToCR2W(JSON.stringify(devices)))
+			wkit.SaveToProject(`${root}/custom_devices.devices`, wkit.JsonToCR2W(JSON.stringify(devices)))
 		}
 
 		if (hasPS) {
@@ -395,13 +407,13 @@ export function RunEntitySpawnerImport(filePath = inputFilePathInRawFolder, call
 				ps.Data.RootChunk.buffer.Data.CruidDict[index.toString()] = entry.PSID
 				index++
 			}
-			wkit.SaveToProject(`${data.name}/custom_devices.psrep`, wkit.JsonToCR2W(JSON.stringify(ps)))
+			wkit.SaveToProject(`${root}/custom_devices.psrep`, wkit.JsonToCR2W(JSON.stringify(ps)))
 		}
 
 		let xl = {
 			streaming: {
 				blocks: [
-					`${data.name}/all.streamingblock`
+					`${root}/all.streamingblock`
 				]
 			}
 		}
@@ -412,12 +424,12 @@ export function RunEntitySpawnerImport(filePath = inputFilePathInRawFolder, call
 			}
 		}
 		if (hasDevices) {
-			xl.resource.patch[`${data.name}/custom_devices.devices`] = [
+			xl.resource.patch[`${root}/custom_devices.devices`] = [
 				"base\\worlds\\03_night_city\\_compiled\\default\\03_night_city.devices"
 			]
 		}
 		if (hasPS) {
-			xl.resource.patch[`${data.name}/custom_devices.psrep`] = [
+			xl.resource.patch[`${root}/custom_devices.psrep`] = [
 				"base\\worlds\\03_night_city\\_compiled\\default\\03_night_city.psrep"
 			]
 		}
@@ -429,7 +441,7 @@ export function RunEntitySpawnerImport(filePath = inputFilePathInRawFolder, call
 		}
 
 		wkit.SaveToResources(`${data.name}.xl`, xlBlob)
-		wkit.SaveToProject(`${data.name}/all.streamingblock`, wkit.JsonToCR2W(JSON.stringify(block)))
+		wkit.SaveToProject(`${root}/all.streamingblock`, wkit.JsonToCR2W(JSON.stringify(block)))
 
 		Logger.Success("Import finished.")
 	}
