@@ -47,6 +47,12 @@ jobs:
           $fileHash = Get-FileHash docs/templates.zip
           $fileHash.Hash | Out-File -FilePath docs/templatehash.txt
       
+      - name: Generate journal artifact
+        run: |
+          Compress-Archive -Path Journal/*.json -DestinationPath docs/journal.zip
+          $fileHash = Get-FileHash docs/journal.zip -Algorithm SHA256
+          $fileHash.Hash | Out-File -FilePath docs/journalhash.txt
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

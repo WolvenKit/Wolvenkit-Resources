@@ -63,3 +63,9 @@ The rest of the section includes instructions on how to manually install and reg
 Alternatively, you can leave it empty.
 
 
+
+## Journal data
+
+The `Journal` folder contains nolvalir's Cyberpunk 2077 v2.51 journal dumps for the base game and Phantom Liberty. The Journal Browser uses `quests.json` for quests, `contacts.json` for contacts and messages, and `onscreens.json` for files, emails and tutorials.
+
+To update the data, replace all three files together and update the game version here. GitHub Pages packages the files at the root of `journal.zip` and publishes its SHA-256 checksum in `journalhash.txt`.
