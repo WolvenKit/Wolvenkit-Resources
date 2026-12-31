@@ -23,6 +23,8 @@ const validLinks = {
         "hairstyle_cyberware", "hairstyle", "hair color", "hairstyle color", "eyebrows color", "eyelash color",
         // eyes
         "eyes_color", "eyes_color_2",
+        // jewelry,
+        "piercings color",
         // skin color (WIP)
         "skin color"
     ],
